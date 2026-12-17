@@ -8,18 +8,21 @@
 # constructor
 %bcond_with qt
 
+%define wxver 3.4.0
+
 Name:		python-wxpython
-Version:	4.2.5
-Release:	2
+Version:	4.4.0
+Release:	1
 Summary:	Python wrapper around wxWidgets
 License:	wxWidgets and BSD
 Group:		Development/Python
 URL:		https://www.wxpython.org/
 Source0:	https://files.pythonhosted.org/packages/source/w/wxPython/wxpython-%{version}.tar.gz
+# Interface headers for the binding generator. The extensions link the system wx.
+Source1:	https://github.com/wxWidgets/wxWidgets/releases/download/v%{wxver}/wxWidgets-%{wxver}.tar.bz2
 #Patch0:		sip5.patch
 #Patch1:		sip6.patch
 #Patch3:		unbundle-sip.patch
-Patch5:		fix-build.patch
 # (debian)
 #Patch10:	fix-ftbfs-doxygen-197.patch
 # (upstream) fix compatibility with Cython 3.0.0
@@ -29,29 +32,23 @@ BuildRequires:	locales-extra-charsets
 BuildRequires:	doxygen
 BuildRequires:	waf
 %if %{with qt}
-BuildRequires:	wxqt3.2-devel
+BuildRequires:	wxqt3.4-devel
 BuildRequires:	pkgconfig(Qt6Core)
 BuildRequires:	pkgconfig(Qt6Gui)
 BuildRequires:	pkgconfig(Qt6Widgets)
 %else
-BuildRequires:	wxgtk3.2-devel
+BuildRequires:	wxgtk3.4-devel
 BuildRequires:	pkgconfig(gtk+-3.0)
 %endif
 
 %{?python_provide:%python_provide python-wxpython4}
 BuildRequires:	pkgconfig(python3)
-BuildRequires:	python%{pyver}dist(attrdict)
 BuildRequires:	python%{pyver}dist(cython)
 BuildRequires:	python%{pyver}dist(numpy)
-# Available in unsupported, so disable for now.
-#BuildRequires:	python%{pyver}dist(pathlib2)
-BuildRequires:	python%{pyver}dist(pillow)
 BuildRequires:	python%{pyver}dist(setuptools)
-BuildRequires:	python%{pyver}dist(six)
-#BuildRequires:	python%{pyver}dist(sip)
+BuildRequires:	python%{pyver}dist(sip)
 BuildRequires:	python%{pyver}dist(requests)
-Requires:		python%{pyver}dist(pillow)
-Requires:		python%{pyver}dist(six)
+Requires:	python%{pyver}dist(numpy)
 
 # For tests
 %if %{with tests}
@@ -138,7 +135,8 @@ Documentation, samples and demo application for wxPython.
 #----------------------------------------------
 
 %prep
-%autosetup -p1 -n wxpython-%{version}
+%autosetup -p1 -n wxpython-%{version} -a 1
+mv wxWidgets-%{wxver} ext/wxWidgets
 
 #rm -rf sip/siplib
 #rm -rf wx/py/tests
@@ -176,7 +174,7 @@ find docs/sphinx/rest_substitutions/snippets/python/converted -size 0 -delete
 #cp -p /usr/share/common-licenses/GPLv2 sip/siplib/LICENSE
 #SIP=%{_bindir}/sip --nodoc sip
 DOXYGEN=%{_bindir}/doxygen WAF=%{_bindir}/waf \
-%{__python} -u build.py %{?with_dox:dox touch etg} build_py --use_syswx %{?with_qt:--qt}%{?!with_qt:--gtk3}
+%{__python} -u build_wxpy.py build_py --use_syswx %{?with_qt:--qt}%{?!with_qt:--gtk3}
 
 %install
 %py_install
