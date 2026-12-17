@@ -20,6 +20,8 @@ URL:		https://www.wxpython.org/
 Source0:	https://files.pythonhosted.org/packages/source/w/wxPython/wxpython-%{version}.tar.gz
 # Interface headers for the binding generator. The extensions link the system wx.
 Source1:	https://github.com/wxWidgets/wxWidgets/releases/download/v%{wxver}/wxWidgets-%{wxver}.tar.bz2
+# wxGLCanvas::DefaultSwapInterval is constexpr in wx 3.4.
+Patch0:		wxpython-4.4.0-glcanvas-constexpr.patch
 #Patch0:		sip5.patch
 #Patch1:		sip6.patch
 #Patch3:		unbundle-sip.patch

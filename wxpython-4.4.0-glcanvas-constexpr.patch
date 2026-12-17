@@ -1,0 +1,13 @@
+wx 3.4 declares wxGLCanvas::DefaultSwapInterval as static constexpr.
+SIP otherwise emits an assignment, which clang rejects.
+--- a/etg/_glcanvas.py
++++ b/etg/_glcanvas.py
+@@ -86,6 +86,8 @@ def run():
+ 
+     c = module.find('wxGLCanvas')
+     tools.fixWindowClass(c)
++    # static constexpr: SIP must not generate an assignment.
++    c.find('DefaultSwapInterval').noSetter = True
+ 
+     # We already have a MappedType for wxArrayInt, so just tweak the
+     # interfaces to use that instead of a const int pointer.
